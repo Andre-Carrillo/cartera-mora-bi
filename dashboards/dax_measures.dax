@@ -1,0 +1,52 @@
+-- Medidas DAX para Power BI (modelo sobre vistas dw.vw_* y dw.dim_periodo)
+
+Cartera Total (S/ MM) =
+DIVIDE(SUM(vw_banco_periodo[creditos_directos_miles]), 1000)
+
+Participación de Mercado % =
+DIVIDE(
+    SUM(vw_banco_periodo[creditos_directos_miles]),
+    CALCULATE(
+        SUM(vw_banco_periodo[creditos_directos_miles]),
+        ALL(vw_banco_periodo[entidad])
+    )
+)
+
+Mora Sistema % =
+CALCULATE(
+    AVERAGE(vw_mora_total_banco[tasa_morosidad_pct]),
+    vw_mora_total_banco[es_sistema] = 1
+)
+
+Mora Banco % =
+AVERAGE(vw_mora_total_banco[tasa_morosidad_pct])
+
+Cartera 12M Atras (S/ MM) =
+CALCULATE(
+    [Cartera Total (S/ MM)],
+    DATEADD(dim_periodo[fecha], -12, MONTH)
+)
+
+Var. Cartera 12M % =
+DIVIDE([Cartera Total (S/ MM)] - [Cartera 12M Atras (S/ MM)], [Cartera 12M Atras (S/ MM)])
+
+Mora Sistema 12M Atras % =
+CALCULATE(
+    [Mora Sistema %],
+    DATEADD(dim_periodo[fecha], -12, MONTH)
+)
+
+Var. Mora 12M (pp) =
+[Mora Sistema %] - [Mora Sistema 12M Atras %]
+
+Mora Promedio por Categoría % =
+CALCULATE(
+    AVERAGE(vw_mora_categoria[tasa_morosidad_pct]),
+    vw_mora_categoria[es_sistema] = 1
+)
+
+N° Bancos =
+DISTINCTCOUNT(vw_banco_periodo[entidad])
+
+Último Periodo =
+FORMAT(MAX(dim_periodo[fecha]), "YYYY-MM")

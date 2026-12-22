@@ -1,3 +1,5 @@
+> **Estado: v1 completada** — pipeline, SQL Server, dashboard, informe y pruebas implementados y verificados (oct-2026).
+
 # Plan del proyecto — Dashboard de cartera y mora (SQL Server + Power BI)
 
 ## 1. Objetivo
