@@ -41,12 +41,11 @@ def main() -> None:
         from etl.cargar_sqlserver import cargar
         cargar(df_mora, df_cartera, resumen)
 
-    if not args.skip_load:
-        from importlib import import_module
-        dashboard = import_module("dashboards.generar_dashboard")
-        dashboard.main()
-        informe = import_module("reports.generar_informe")
-        informe.main()
+    from importlib import import_module
+    dashboard = import_module("dashboards.generar_dashboard")
+    dashboard.main()
+    informe = import_module("reports.generar_informe")
+    informe.main()
 
 
 if __name__ == "__main__":

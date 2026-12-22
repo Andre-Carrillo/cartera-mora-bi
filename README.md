@@ -107,6 +107,19 @@ SBS (XLS/XLSX) ──► etl/descargar_sbs.py ──► data/raw/sbs + manifest
 - El dashboard HTML es la visualización interactiva reproducible en este entorno Linux; para Power BI Desktop se incluyen el modelo SQL, el documento de relaciones y las medidas DAX (`dashboards/`). El archivo binario `.pbix` no se versiona.
 - La serie puede verse afectada por cambios regulatorios y reclasificaciones de la SBS; revisar notas al pie de los cuadros originales (ver `docs/fuentes.md`).
 
+## Deploy
+
+### GitHub Actions → GitHub Pages
+El workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) descarga los datos SBS, ejecuta las pruebas, regenera dashboard/informe y publica `site/` en GitHub Pages en cada push a `main`, manualmente o con refresco mensual programado.
+
+- URL de producción: `https://andre-carrillo.github.io/cartera-mora-bi/`
+- El dashboard publicado es estático (HTML + Plotly CDN); no requiere SQL Server en producción.
+
+### Vercel (opcional)
+El repo incluye `vercel.json` con el build command que regenera el dashboard y publica `site/`. Basta importar el repositorio en Vercel (framework "Other"); no necesita variables de entorno para el deploy estático.
+
+> Nota: SQL Server se usa solo para el pipeline/desarrollo local; en producción solo se publica el HTML generado.
+
 ## Autor
 
 Julio Andre Carrillo Montero · [github.com/Andre-Carrillo](https://github.com/Andre-Carrillo)

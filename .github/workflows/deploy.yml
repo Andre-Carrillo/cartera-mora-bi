@@ -1,0 +1,70 @@
+name: Desplegar dashboard en GitHub Pages
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+  schedule:
+    # refresco mensual (día 1, 13:00 UTC) para tomar los nuevos cuadros SBS
+    - cron: "0 13 1 * *"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Descargar datos SBS
+        run: python -m etl.descargar_sbs --desde 2024-01 --hasta 2026-10 --out data/raw/sbs
+
+      - name: Pruebas
+        run: pytest -q
+
+      - name: Generar dashboard e informe
+        run: |
+          python -m etl.run_pipeline --skip-download --skip-load
+          mkdir -p site/figuras
+          cp dashboards/cartera_mora_dashboard.html site/index.html
+          cp reports/informe.html site/informe.html
+          cp reports/informe.md site/informe.md
+          cp -r reports/figuras/* site/figuras/
+          if [ -f reports/informe.pdf ]; then cp reports/informe.pdf site/informe.pdf; fi
+          touch site/.nojekyll
+
+      - name: Configurar Pages
+        uses: actions/configure-pages@v5
+
+      - name: Subir artefacto
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Desplegar en GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

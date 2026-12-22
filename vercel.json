@@ -1,0 +1,6 @@
+{
+  "version": 2,
+  "buildCommand": "pip install -r requirements.txt && python -m etl.descargar_sbs --desde 2024-01 --hasta 2026-10 --out data/raw/sbs && python -m etl.run_pipeline --skip-download --skip-load && mkdir -p site/figuras && cp dashboards/cartera_mora_dashboard.html site/index.html && cp reports/informe.html site/informe.html && cp reports/informe.md site/informe.md && cp -r reports/figuras/* site/figuras/ && (cp reports/informe.pdf site/informe.pdf 2>/dev/null || true) && touch site/.nojekyll",
+  "outputDirectory": "site",
+  "framework": null
+}
